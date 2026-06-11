@@ -18,7 +18,7 @@
 
 ## 🎯 The Problem
 
-When writing a PhD thesis over months or years, the same ideas inevitably appear in multiple chapters — sometimes word-for-word, sometimes paraphrased. RepeatRadar finds these repetitions semantically (not just exact matches), scores them by severity, and lets you fix them with one click using Gemini AI.
+When writing a PhD thesis over months or years, the same ideas inevitably appear in multiple chapters, sometimes word-for-word, sometimes paraphrased. RepeatRadar finds these repetitions semantically (not just exact matches), scores them by severity, and lets you fix them with one click using Gemini AI.
 
 ---
 
@@ -229,7 +229,7 @@ Each flagged pair is scored on three signals:
 IMT Atlantique, Lab-STICC, Brest, France
 
 [![GitHub](https://img.shields.io/badge/GitHub-bazzal99-181717?logo=github)](https://github.com/bazzal99)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mohammad_Bazzal-0077B5?logo=linkedin)](https://linkedin.com/in/mohammadbazzal-3b768b20b)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Mohammad_Bazzal-0077B5?logo=linkedin)](www.linkedin.com/in/mohammad-bazzal-3b768b20b)
 
 ---
 
