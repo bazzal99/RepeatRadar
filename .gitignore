@@ -43,3 +43,6 @@ Thumbs.db
 debug_pdf.py
 check_embedding_models.py
 test_thesis_with_repetitions.pdf
+
+# Packaged MCP desktop extensions (build artifact, not source)
+*.mcpb
