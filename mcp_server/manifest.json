@@ -1,0 +1,32 @@
+{
+  "manifest_version": "0.3",
+  "name": "repeatradar",
+  "version": "1.0.0",
+  "description": "Finds and scores near-duplicate passages in PDF/DOCX documents using RepeatRadar's detection pipeline.",
+  "author": { "name": "Mohammad Bazzal" },
+  "server": {
+    "type": "python",
+    "entry_point": "server.py",
+    "mcp_config": {
+      "command": "${__dirname}/venv/Scripts/python.exe",
+      "args": ["${__dirname}/server.py"],
+      "env": {
+        "GOOGLE_API_KEY": "${user_config.google_api_key}"
+      }
+    }
+  },
+  "user_config": {
+    "google_api_key": {
+      "type": "string",
+      "title": "Google (Gemini) API Key",
+      "description": "Used to generate embeddings for duplicate detection",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": ["win32"],
+    "runtimes": { "python": ">=3.10" }
+  }
+}

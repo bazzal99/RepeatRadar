@@ -1,0 +1,9 @@
+mcp
+faiss-cpu
+numpy
+langchain-text-splitters
+pydantic-settings
+pypdf
+python-docx
+requests
+tqdm
