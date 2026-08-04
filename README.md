@@ -108,6 +108,80 @@ http://localhost:8501
 
 ---
 
+## 🤖 Use as an MCP Server (Claude Desktop, Claude Code, etc.)
+
+RepeatRadar's duplicate-detection pipeline (ingest → embed → detect → score) is also
+exposed as a Model Context Protocol (MCP) tool (`mcp_server/server.py`), so any
+MCP-compatible client can call `find_duplicates(file_path, doc_id=None)` directly on a
+PDF or DOCX — no need to run the Streamlit UI. No changes were made to
+`backend/app/services/*`; the MCP server only imports and calls the functions that
+already exist there.
+
+**Tool exposed:** `find_duplicates(file_path, doc_id=None)` → returns a JSON report:
+total pairs found, counts per severity (`high`/`medium`/`low`), and the pairs
+themselves (chunk text truncated for readability).
+
+### Setup
+
+```bash
+cd mcp_server
+python -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+export GOOGLE_API_KEY="your-gemini-api-key"   # Windows: $env:GOOGLE_API_KEY="..."
+```
+
+> **Why a separate `requirements.txt`?** The `mcp` SDK requires `pydantic>=2.12.0`,
+> while the FastAPI backend above is pinned to `pydantic==2.8.2`. Merging them into
+> one file would force an untested pydantic upgrade on the core app, so `mcp_server/`
+> keeps its own isolated environment on purpose.
+
+### Run standalone (sanity check)
+
+```bash
+python server.py
+```
+A silent hang with no error means it started correctly — it's waiting for a client
+over stdio. `Ctrl+C` to stop.
+
+### Connect to Claude Desktop
+
+Add to your `claude_desktop_config.json` (Settings → Developer → Local MCP servers →
+Edit Config in Claude Desktop):
+
+```json
+{
+  "mcpServers": {
+    "repeatradar": {
+      "command": "/absolute/path/to/RepeatRadar/mcp_server/venv/bin/python",
+      "args": ["/absolute/path/to/RepeatRadar/mcp_server/server.py"],
+      "env": { "GOOGLE_API_KEY": "your-gemini-api-key" }
+    }
+  }
+}
+```
+On Windows, use `venv\Scripts\python.exe` and escaped backslashes (`\\`) in the paths.
+
+Restart Claude Desktop, then ask something like:
+> "Use repeatradar to find duplicates in C:\path\to\my_thesis.pdf"
+
+Claude will call `find_duplicates` directly and report back the flagged pairs.
+First run on a new file embeds and caches it (`mcp_server/faiss_store/<doc_id>.index`);
+subsequent calls on the same file reuse the cache.
+
+### Troubleshooting
+
+- **Path errors on the local server:** the server sets its own working directory
+  (`os.chdir` to its own folder) at startup specifically because MCP clients may launch
+  it from an arbitrary `cwd` — if you fork this, keep that line.
+- **Tool not visible in a chat:** some Claude Desktop builds require enabling the
+  connector per-conversation — check the "+" / Context panel near the message box.
+- **"File not found":** the path must be a real path on the machine running the
+  server, not an uploaded/attached file in the chat — the server can't reach files
+  that only exist inside the conversation.
+
+---
+
 ## 🐳 Docker (Optional)
 
 ```bash
@@ -168,6 +242,10 @@ RepeatRadar/
 ├── frontend/
 │   ├── app.py                    # Full Streamlit UI
 │   └── Dockerfile
+├── mcp_server/
+│   ├── server.py                 # MCP tool wrapping the detection pipeline
+│   ├── manifest.json             # Desktop Extension (.mcpb) manifest
+│   └── requirements.txt          # Separate env: mcp SDK needs pydantic>=2.12.0
 ├── infra/
 │   └── docker-compose.yml
 ├── .env.example
