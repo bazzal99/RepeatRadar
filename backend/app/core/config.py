@@ -1,6 +1,11 @@
 from pydantic_settings import BaseSettings
 from pathlib import Path
 
+# Anchor to the repo root (backend/app/core/config.py -> backend/app/core -> backend/app -> backend -> root)
+# so relative dirs resolve correctly no matter what process/cwd launches the app
+# (e.g. uvicorn from backend/, Docker, or an MCP client launching from an arbitrary cwd).
+BASE_DIR = Path(__file__).resolve().parent.parent.parent.parent
+
 
 class Settings(BaseSettings):
     google_api_key: str
@@ -11,8 +16,8 @@ class Settings(BaseSettings):
     min_chunk_length: int = 80
     chunk_size: int = 400
     chunk_overlap: int = 80
-    upload_dir: str = "uploads"
-    faiss_dir: str = "faiss_store"
+    upload_dir: str = str(BASE_DIR / "uploads")
+    faiss_dir: str = str(BASE_DIR / "faiss_store")
 
     class Config:
         env_file = (".env", "../.env")
